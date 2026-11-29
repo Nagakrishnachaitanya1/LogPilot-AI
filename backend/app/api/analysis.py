@@ -22,11 +22,12 @@ def retrieveall():
 
     answers = retrieve_all()
 
-    list = []
+    incidents = []
+
     for answer in answers:
         analysis = json.loads(answer[2])
 
-        list.append(
+        incidents.append(
             {
                 "id": answer[0],
                 "log_text": answer[1],
@@ -35,7 +36,7 @@ def retrieveall():
             }
         )
 
-    return list
+    return incidents
 
 
 @router.get("/incident")
