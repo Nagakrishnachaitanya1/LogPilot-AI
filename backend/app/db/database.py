@@ -6,7 +6,6 @@ def create_table():
 
     connection = sqlite3.connect("logpilot.db")
     try:
-        
         cursor = connection.cursor()
 
         cursor.execute("""CREATE TABLE IF NOT EXISTS incidents(
@@ -17,26 +16,58 @@ def create_table():
         )""")
 
         connection.commit()
-    
+
     finally:
         connection.close()
 
 
-def insert(log_text,analysis):
+def insert(log_text, analysis):
 
     connection = sqlite3.connect("logpilot.db")
-    
+
     try:
         cursor = connection.cursor()
-            
+
         cursor.execute(
             """INSERT INTO incidents (log_text, analysis, created_at)
             VALUES (?, ?, ?)""",
-            (log_text, analysis, datetime.now().isoformat())
+            (log_text, analysis, datetime.now().isoformat()),
         )
 
         connection.commit()
-    
+
+    finally:
+        connection.close()
+
+
+def retrieve_all():
+
+    connection = sqlite3.connect("logpilot.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""SELECT * FROM incidents""")
+        ans = cursor.fetchall()
+
+        return ans
+
+    finally:
+        connection.close()
+
+
+def retrieve_by_id(id: int):
+
+    connection = sqlite3.connect("logpilot.db")
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""SELECT * FROM incidents WHERE id = ?""", (id,))
+        ans = cursor.fetchone()
+
+        return ans
+
     finally:
         connection.close()
 
@@ -52,4 +83,5 @@ if __name__ == "__main__":
             "summary": "The application failed to open the SQLite database file.",
             "confidence": "high"
         } """
-    insert(log_text, analysis)
+    # insert(log_text, analysis)
+    print(retrieve_by_id(1))

@@ -78,8 +78,8 @@ def analyze_logs(log_text: str) -> LogAnalysisResponse:
 if __name__ == "__main__":
     sample_log = """
     Traceback (most recent call last):
-      File "app.py", line 10, in connect
-        connection = sqlite3.connect("database.db")
+    File "app.py", line 10, in connect
+    connection = sqlite3.connect("database.db")
 
     sqlite3.OperationalError:
     unable to open database file
