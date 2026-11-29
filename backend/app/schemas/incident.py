@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Literal
+from datetime import datetime
 
 
 class LogAnalysisRequest(BaseModel):
@@ -15,3 +16,10 @@ class LogAnalysisResponse(BaseModel):
     recommended_actions: list[str]
     evidence: list[str]
     confidence: Literal["low", "medium", "high"]
+
+
+class IncidentResponse(BaseModel):
+    id: int
+    log_text: str
+    analysis: LogAnalysisResponse
+    created_at: datetime

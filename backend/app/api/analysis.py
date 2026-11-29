@@ -3,13 +3,17 @@ from scalar_fastapi import get_scalar_api_reference
 import json
 
 from app.services.log_analysis_chain import analyze_logs
-from app.schemas.incident import LogAnalysisRequest
+from app.schemas.incident import (
+    LogAnalysisRequest,
+    LogAnalysisResponse,
+    IncidentResponse,
+)
 from app.db.database import retrieve_all, retrieve_by_id
 
 router = APIRouter()
 
 
-@router.post("/post")
+@router.post("/post", response_model=LogAnalysisResponse)
 def result(body: LogAnalysisRequest):
 
     answer = analyze_logs(body.log_text)
@@ -17,10 +21,10 @@ def result(body: LogAnalysisRequest):
     return answer
 
 
-@router.get("/incidents")
-def retrieveall():
+@router.get("/incidents", response_model=list[IncidentResponse])
+def retrieveall(limit: int = 10, offset: int = 0):
 
-    answers = retrieve_all()
+    answers = retrieve_all(limit, offset)
 
     incidents = []
 
@@ -39,7 +43,7 @@ def retrieveall():
     return incidents
 
 
-@router.get("/incident")
+@router.get("/incident", response_model=IncidentResponse)
 def retrive_id(id: int):
 
     answer = retrieve_by_id(id)

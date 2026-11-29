@@ -40,14 +40,21 @@ def insert(log_text, analysis):
         connection.close()
 
 
-def retrieve_all():
+def retrieve_all(limit, offset):
 
     connection = sqlite3.connect("logpilot.db")
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""SELECT * FROM incidents""")
+        cursor.execute(
+            """SELECT *
+                FROM incidents
+                ORDER BY id ASC
+                LIMIT ?
+                OFFSET ?""",
+            (limit, offset),
+        )
         ans = cursor.fetchall()
 
         return ans
