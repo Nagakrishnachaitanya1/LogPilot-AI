@@ -1,14 +1,16 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query
 from scalar_fastapi import get_scalar_api_reference
 import json
 
 from app.services.log_analysis_chain import analyze_logs
 from app.schemas.incident import (
+    Severity,
     LogAnalysisRequest,
     LogAnalysisResponse,
     IncidentResponse,
+    PaginatedIncidentResponse,
 )
-from app.db.database import retrieve_all, retrieve_by_id
+from app.db.database import retrieve_all, retrieve_by_id, count_all
 
 router = APIRouter()
 
@@ -21,10 +23,13 @@ def result(body: LogAnalysisRequest):
     return answer
 
 
-@router.get("/incidents", response_model=list[IncidentResponse])
-def retrieveall(limit: int = 10, offset: int = 0):
-
-    answers = retrieve_all(limit, offset)
+@router.get("/incidents", response_model=PaginatedIncidentResponse)
+def retrieve_all_incidents(
+    limit: int = Query(10, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    severity: Severity | None = None,
+):
+    answers = retrieve_all(limit, offset, severity)
 
     incidents = []
 
@@ -40,11 +45,16 @@ def retrieveall(limit: int = 10, offset: int = 0):
             }
         )
 
-    return incidents
+    return {
+        "items": incidents,
+        "total": count_all(severity),
+        "limit": limit,
+        "offset": offset,
+    }
 
 
 @router.get("/incident", response_model=IncidentResponse)
-def retrive_id(id: int):
+def retrieve_id(id: int = Query(ge=1)):
 
     answer = retrieve_by_id(id)
 
@@ -59,8 +69,6 @@ def retrive_id(id: int):
         "analysis": analysis,
         "created_at": answer[3],
     }
-
-    # return answer
 
 
 @router.get("/scalar", include_in_schema=False)

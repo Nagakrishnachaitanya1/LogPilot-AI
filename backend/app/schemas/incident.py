@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Literal
 from datetime import datetime
+from enum import Enum
 
 
 class LogAnalysisRequest(BaseModel):
@@ -23,3 +24,18 @@ class IncidentResponse(BaseModel):
     log_text: str
     analysis: LogAnalysisResponse
     created_at: datetime
+
+
+class PaginatedIncidentResponse(BaseModel):
+    items: list[IncidentResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class Severity(str, Enum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+    critical = "critical"
+    unknown = "unknown"
